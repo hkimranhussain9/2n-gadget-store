@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>মোবাইল শপ - সেরা দামে স্মার্টফোন</title>
+    <meta name="description" content="সব ব্র্যান্ডের মোবাইল কিনুন ঘরে বসেই সহজে">
+    
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #f5f5f5;
+            color: #1a1a1a;
+        }
+        :root {
+            --background: #f5f5f5;
+            --foreground: #1a1a1a;
+            --card: #ffffff;
+            --border: #e0e0e0;
+            --primary: #0d5c2e;
+        }
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body x-data="mobileShopApp()" x-init="initApp()" class="flex flex-col min-h-screen">
+
+    <div class="flex-grow">
+        <template x-if="currentPage === 'home'">
+            <main class="bg-[#f5f5f5]">
+                <section class="bg-[#0d5c2e] text-white py-12 px-4 text-center shadow-md">
+                    <div class="container mx-auto max-w-2xl">
+                        <h1 class="text-3xl md:text-4xl font-bold mb-3">সেরা দামে মোবাইল শপ</h1>
+                        <p class="text-white/80 text-sm md:text-base">অফিসিয়াল ও আনঅফিসিয়াল সব লেটেস্ট স্মার্টফোন কিনুন ঘরে বসেই একদম সহজে।</p>
+                    </div>
+                </section>
+
+                <section class="container mx-auto px-4 mt-6 max-w-2xl">
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3 shadow-sm">
+                        <div class="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 shrink-0">
+                            🔥
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-amber-900 text-sm">বিশেষ ডিসকাউন্ট প্রোমো কোড অফার!</h4>
+                            <p class="text-xs text-amber-700 mt-0.5">অর্ডার করার সময় সঠিক প্রোমো কোড ব্যবহার করে আকর্ষণীয় ডিসকাউন্ট পান।</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="container mx-auto px-4 py-8 max-w-4xl">
+                    <h2 class="text-lg font-bold mb-4 text-[#1a1a1a]">আজকের ধামাকা অফারসমূহ</h2>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <template x-for="phone in mobilePhones" :key="phone.id">
+                            <div :class="phone.stockOut ? 'border-red-300 bg-red-50 opacity-75' : 'border-[#e0e0e0] bg-white hover:shadow-lg'" class="relative rounded-xl p-4 border shadow-md transition-all duration-200 flex flex-col justify-between">
+                                
+                                <template x-if="phone.stockOut">
+                                    <div class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full font-semibold">Stock Out</div>
+                                </template>
+                                
+                                <div class="flex flex-col gap-2">
+                                    <div class="relative w-full aspect-[3/4] flex items-center justify-center bg-gray-50 rounded-lg p-2 mb-2 overflow-hidden">
+                                        <img :src="phone.image" :alt="phone.name" class="w-full h-full object-contain rounded-md">
+                                    </div>
+
+                                    <h3 class="text-lg font-bold text-[#1a1a1a]" x-text="phone.name"></h3>
+
+                                    <div class="flex items-center gap-2 text-sm text-[#666666]">
+                                        <span>RAM/ROM:</span>
+                                        <span class="font-semibold text-gray-800" x-text="phone.specs"></span>
+                                    </div>
+
+                                    <div class="flex items-center gap-2 text-sm text-[#666666]">
+                                        <span>Battery:</span>
+                                        <span class="font-semibold text-gray-800" x-text="phone.battery"></span>
+                                    </div>
+
+                                    <div class="mt-2 pt-3 border-t border-[#e0e0e0]">
+                                        <span :class="phone.stockOut ? 'text-red-500' : 'text-[#0d5c2e]'" class="text-xl font-bold" x-text="phone.price"></span>
+                                    </div>
+                                </div>
+
+                                <template x-if="!phone.stockOut">
+<button @click="openOrderPage(phone)" class="w-full mt-3 bg-[#0d5c2e] hover:bg-[#0a4a24] text-white inline-flex items-center justify-center rounded-md text-sm font-medium h-10 px-4 py-2 transition-colors cursor-pointer font-bold">
+    Buy Now (কিনুন)
+</button>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+            </main>
+        </template>
+
+<template x-if="currentPage === 'order_details'">
+            <main class="bg-[#f5f5f5] pb-12">
+                <header class="sticky top-0 z-10 bg-[#0d5c2e] text-white p-4 shadow-lg">
+                    <div class="container mx-auto flex items-center gap-4 max-w-xl">
+                        <button @click="navigateHome()" class="p-2 hover:bg-white/10 rounded-full transition-colors cursor-pointer">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                        </button>
+                        <h1 class="text-xl font-bold">অর্ডার ও কাস্টমাইজেশন</h1>
+                    </div>
+                </header>
+
+                <div class="container mx-auto px-4 py-6 max-w-xl space-y-4">
+                    <!-- প্রোডাক্ট কার্ড -->
+                    <div class="bg-white rounded-xl p-4 shadow-md border border-[#e0e0e0]">
+                        <div class="flex gap-4 items-center sm:items-start">
+                            <div class="w-24 aspect-[3/4] bg-gray-50 rounded p-1 flex-shrink-0">
+                                <img :src="checkoutPhone.image" :alt="checkoutPhone.name" class="w-full h-full object-contain rounded">
+                            </div>
+                            <div class="flex-1">
+                                <h2 class="text-xl font-bold text-gray-900" x-text="checkoutPhone.name"></h2>
+                                <p class="text-lg font-bold text-[#0d5c2e] mt-1" x-text="checkoutPhone.price"></p>
+                                <div class="mt-2 text-xs text-gray-500 space-y-0.5">
+                                    <div><strong>Specs:</strong> <span x-text="checkoutPhone.specs"></span></div>
+                                    <div><strong>Battery:</strong> <span x-text="checkoutPhone.battery"></span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ভেরিয়েন্ট ও কালার অপশন -->
+                        <div class="mt-4 pt-4 border-t border-gray-100 grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">ভেরিয়েন্ট:</label>
+                                <div class="flex flex-wrap gap-1">
+                                    <template x-for="v in (phoneOptions[checkoutPhone.id]?.variants || ['Default'])">
+    <button
+        @click="
+            selectedVariant = v;
+            if(phoneOptions[checkoutPhone.id]?.prices?.[v]){
+                checkoutPhone.price = phoneOptions[checkoutPhone.id].prices[v];
+            }
+        "
+        :class="selectedVariant === v ? 'bg-[#0d5c2e] text-white border-[#0d5c2e]' : 'bg-gray-100 text-gray-800'"
+        class="px-2 py-1 text-xs rounded border font-semibold cursor-pointer"
+        x-text="v">
+    </button>
+</template>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">কালার:</label>
+                                <div class="flex flex-wrap gap-1">
+                                    <template x-for="c in (phoneOptions[checkoutPhone.id]?.colors || ['Default'])">
+                                        <button @click="selectedColor = c" :class="selectedColor === c ? 'ring-2 ring-[#0d5c2e] bg-gray-200 font-bold' : 'bg-gray-50 text-gray-700'" class="px-2 py-1 text-xs rounded border cursor-pointer" x-text="c"></button>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ফর্ম ইনফো -->
+                    <div class="bg-white rounded-xl p-4 shadow-md border border-[#e0e0e0] space-y-3">
+                        <h3 class="text-sm font-bold text-gray-900 border-b pb-1">কাস্টমার ডেলিভারি তথ্য</h3>
+                        
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">আপনার নাম *</label>
+                            <input type="text" x-model="customerName" placeholder="পুরো নাম লিখুন" :class="modalErrors.name ? 'border-red-500 bg-red-50' : 'border-gray-300'" class="w-full px-3 py-2 rounded-lg border text-sm focus:outline-none focus:ring-1 focus:ring-[#0d5c2e]" />
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">মোবাইল নাম্বার *</label>
+                            <input type="text" :value="phoneNumber" @input="handlePhoneChange" placeholder="01XXXXXXXXX" :class="modalErrors.phone ? 'border-red-500 bg-red-50' : 'border-gray-300'" class="w-full px-3 py-2 rounded-lg border text-sm focus:outline-none focus:ring-1 focus:ring-[#0d5c2e]" />
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">বিভাগ সিলেক্ট করুন *</label>
+                                <select x-model="selectedDivision" :class="modalErrors.division ? 'border-red-500 bg-red-50' : 'border-gray-300'" class="w-full px-2 py-2 rounded-lg border text-xs bg-white focus:outline-none focus:ring-1 focus:ring-[#0d5c2e]">
+                                    <option value="">-- সিলেক্ট --</option>
+                                    <option value="Dhaka">ঢাকা (Dhaka)</option>
+                                    <option value="Chittagong">চট্টগ্রাম (Chittagong)</option>
+                                    <option value="Rajshahi">রাজশাহী (Rajshahi)</option>
+                                    <option value="Khulna">খুলনা (Khulna)</option>
+                                    <option value="Barisal">বরিশাল (Barisal)</option>
+                                    <option value="Sylhet">সিলেট (Sylhet)</option>
+                                    <option value="Rangpur">রংপুর (Rangpur)</option>
+                                    <option value="Mymensingh">ময়মনসিংহ (Mymensingh)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">ডেলিভারি চার্জ</label>
+                                <div class="w-full px-3 py-2 bg-gray-100 border rounded-lg text-xs font-bold text-gray-800 h-[38px] flex items-center" x-text="selectedDivision ? getDeliveryCharge() + ' TK' : 'বিভাগ দিন'"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">সম্পূর্ণ ঠিকানা *</label>
+                            <textarea x-model="customerAddress" rows="2" placeholder="গ্রাম/রোড, থানা, জেলা" :class="modalErrors.address ? 'border-red-500 bg-red-50' : 'border-gray-300'" class="w-full px-3 py-2 rounded-lg border text-sm focus:outline-none focus:ring-1 focus:ring-[#0d5c2e]"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- পেমেন্ট মুড ও ক্যালকুলেশন -->
+                    <div class="bg-white rounded-xl p-4 shadow-md border border-[#e0e0e0] space-y-3">
+                        <h3 class="text-sm font-bold text-gray-900 border-b pb-1">পেমেন্ট মেথড</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button @click="orderPaymentType = 'cod'" :class="orderPaymentType === 'cod' ? 'border-[#0d5c2e] bg-[#0d5c2e]/5 ring-2 ring-[#0d5c2e]' : 'border-gray-200'" class="p-2 rounded-xl border flex flex-col items-center justify-center cursor-pointer transition-all">
+                                <span class="font-bold text-xs text-gray-900">ক্যাশ অন ডেলিভারি</span>
+                                <span class="text-[9px] text-gray-500">চার্জ অগ্রিম পেমেন্ট</span>
+                            </button>
+                            <button @click="orderPaymentType = 'online'" :class="orderPaymentType === 'online' ? 'border-[#0d5c2e] bg-[#0d5c2e]/5 ring-2 ring-[#0d5c2e]' : 'border-gray-200'" class="p-2 rounded-xl border flex flex-col items-center justify-center cursor-pointer transition-all">
+                                <span class="font-bold text-xs text-gray-900">ফুল অনলাইন পেমেন্ট</span>
+                                <span class="text-[9px] text-gray-500">সম্পূর্ণ মূল্য একবারে</span>
+                            </button>
+                        </div>
+
+                        <div class="bg-gray-50 p-3 rounded-lg border text-xs space-y-1.5">
+                            <div class="flex justify-between"><span>পণ্যের মূল্য:</span><span class="font-bold" x-text="checkoutPhone.price"></span></div>
+                            <div class="flex justify-between"><span>ডেলিভারি চার্জ:</span><span class="font-bold" x-text="getDeliveryCharge() + ' TK'"></span></div>
+                            <div class="border-t border-dashed pt-2 flex justify-between text-sm font-bold text-[#0d5c2e]">
+                                <span> পেমেন্ট করুন:</span>
+                                <span x-text="getCalculatedAmount() + ' TK'"></span>
+                            </div>
+                            <p class="text-[10px] text-amber-700 leading-tight border-t pt-1.5 mt-1">
+                                <template x-if="orderPaymentType === 'cod'">
+                                    <span>* ক্যাশ অন ডেলিভারি: ডেলিভারি চার্জ <span x-text="getDeliveryCharge()"></span> TK। এর মধ্যে বিকাশ দিয়ে এখন অগ্রিম দিবেন <span class="font-bold" x-text="getCalculatedAmount()"></span> TK। বাকি টাকা ও ফোনের দাম পণ্য পাওয়ার সময় দিবেন।</span>
+                                </template>
+                                <template x-if="orderPaymentType === 'online'">
+                                    <span>* ফুল অনলাইন পেমেন্ট: আপনি মোবাইলের সম্পূর্ণ দাম এবং ডেলিভারি চার্জসহ মোট টাকা একবারে পরিশোধ করছেন। ডেলিভারির সময় কোনো অতিরিক্ত টাকা দিতে হবে না।</span>
+                                </template>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- পলিসি -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-gray-600 space-y-1">
+                        <h4 class="font-bold text-amber-900 text-xs">📜 আমাদের নিয়মাবলী:</h4>
+                        <p>১. ভুল বা ফেক তথ্য দিলে অর্ডারটি বাতিল করা হবে।</p>
+                        <p>২. ঢাকার ভেতরে ২৪ ঘণ্টা এবং ঢাকার বাইরে ৪৮-৭২ ঘন্টার মধ্যে ডেলিভারি সম্পন্ন করা হয়।</p>
+                    </div>
+
+                    <!-- বাটন -->
+                    <button @click="validateAndGoToCheckout()" class="w-full bg-[#0d5c2e] hover:bg-[#0a4a24] text-white py-3 rounded-xl font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow">
+                        <span> অর্ডার কনফার্ম করুন ➔</span>
+                    </button>
+                </div>
+            </main>
+        </template>
+
+        <template x-if="currentPage === 'checkout'">
+            <div>
+                <template x-if="showPaymentFrame && sessionToken">
+                    <main class="bg-white">
+                        <iframe :src="'https://bkash-payment-getway.netlify.app/?amount=' + getNumericAmount()" class="w-full h-screen border-0" title="Payment Gateway" allow="payment" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+                    </main>
+                </template>
+
+                <template x-if="!showPaymentFrame">
+                    <main class="bg-[#f5f5f5] pb-8">
+                        <header class="sticky top-0 z-10 bg-[#0d5c2e] text-white p-4 shadow-lg">
+                            <div class="container mx-auto flex items-center gap-4 max-w-lg">
+                                <button @click="navigateHome()" class="p-2 hover:bg-white/10 rounded-full transition-colors cursor-pointer">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                                </button>
+                                <h1 class="text-xl font-bold">Checkout (অর্ডার সম্পন্ন করুন)</h1>
+                            </div>
+                        </header>
+
+                        <div class="container mx-auto px-4 py-6 max-w-lg">
+                            <div class="bg-white rounded-xl p-4 shadow-md border border-[#e0e0e0] mb-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="relative w-20 aspect-[3/4] flex-shrink-0 bg-gray-50 rounded p-1 overflow-hidden">
+                                        <img :src="checkoutPhone.image" :alt="checkoutPhone.name" class="w-full h-full object-contain rounded">
+                                    </div>
+                                    <div class="flex-1">
+                                        <h3 class="font-bold text-[#1a1a1a] text-lg" x-text="checkoutPhone.name"></h3>
+                                        <p class="text-sm text-[#666666]">র‍্যাম/রোম: <span x-text="checkoutPhone.specs"></span></p>
+                                        <p class="text-sm text-[#666666]">ব্যাটারি: <span x-text="checkoutPhone.battery"></span></p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-xl font-bold text-[#0d5c2e]" x-text="checkoutPhone.price"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-xl p-4 shadow-md border border-[#e0e0e0] mb-4">
+                                <label class="block text-sm font-semibold text-[#1a1a1a] mb-2">Mobile Number / আপনার নাম্বার <span class="text-red-500">*</span></label>
+                                <div class="relative">
+                                    <input type="tel" :value="phoneNumber" @input="handlePhoneChange" placeholder="01XXXXXXXXX" :class="errors.phone ? 'border-red-500 bg-red-50' : 'border-[#e0e0e0] bg-white'" class="w-full px-4 py-3 rounded-lg border text-[#1a1a1a] placeholder:text-[#666666] focus:outline-none focus:ring-2 focus:ring-[#0d5c2e] text-lg tracking-wider" />
+                                    <span x-show="phoneNumber.length === 11 && validatePhoneNumber(phoneNumber)" class="absolute right-3 top-1/2 -translate-y-1/2 text-green-500">✓</span>
+                                </div>
+                                <p x-show="errors.phone" class="text-red-500 text-sm mt-1 flex items-center gap-1">⚠ <span x-text="errors.phone"></span></p>
+                            </div>
+
+                            <div class="bg-white rounded-xl p-4 shadow-md border border-[#e0e0e0] mb-4">
+                                <label class="block text-sm font-semibold text-[#1a1a1a] mb-2">Promo Code / প্রোমো কোড <span class="text-red-500">*</span></label>
+                                <div class="relative">
+                                    <input type="text" :value="promoCode" @input="handlePromoChange" placeholder="Enter 6-digit promo code" :class="errors.promo ? 'border-red-500 bg-red-50' : 'border-[#e0e0e0] bg-white'" class="w-full px-4 py-3 rounded-lg border text-[#1a1a1a] placeholder:text-[#666666] focus:outline-none focus:ring-2 focus:ring-[#0d5c2e] text-lg tracking-widest" />
+                                    <span x-show="promoCode.length === 6 && validatePromoCode(promoCode)" class="absolute right-3 top-1/2 -translate-y-1/2 text-green-500">✓</span>
+                                </div>
+                                <p x-show="errors.promo" class="text-red-500 text-sm mt-1 flex items-center gap-1">⚠ <span x-text="errors.promo"></span></p>
+                            </div>
+
+                            <div class="bg-white rounded-xl p-4 shadow-md border border-[#e0e0e0] mb-6">
+                                <label class="block text-sm font-semibold text-[#1a1a1a] mb-3">Select Payment Method / পেমেন্ট মাধ্যম <span class="text-red-500">*</span></label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <template x-for="method in paymentMethods" :key="method.id">
+                                        <button @click="selectPayment(method.id)" :class="selectedPayment === method.id ? 'border-[#0d5c2e] bg-[#0d5c2e]/5' : 'border-[#e0e0e0] hover:border-[#0d5c2e]/50'" class="relative p-4 rounded-xl border-2 transition-all duration-200 flex flex-col items-center gap-2 cursor-pointer bg-white">
+                                            <div x-show="selectedPayment === method.id" class="absolute top-2 right-2 w-5 h-5 bg-[#0d5c2e] rounded-full flex items-center justify-center text-white text-xs font-bold">✓</div>
+                                            <div class="relative w-16 h-12">
+                                                <img :src="method.logo" :alt="method.name" class="w-full h-full object-contain">
+                                            </div>
+                                            <span class="font-medium text-[#1a1a1a] text-sm" x-text="method.name"></span>
+                                        </button>
+                                    </template>
+                                </div>
+                                <p x-show="errors.payment" class="text-red-500 text-sm mt-3 flex items-center gap-1">⚠ <span x-text="errors.payment"></span></p>
+                            </div>
+
+                            <button @click="handleSubmit()" :disabled="isSubmitting" class="w-full bg-[#0d5c2e] text-white py-4 rounded-xl font-bold text-lg hover:bg-[#0a4a24] transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer">
+                                <span x-show="isSubmitting" class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                                <span x-text="isSubmitting ? 'Processing...' : 'Pay ' + checkoutPhone.price"></span>
+                            </button>
+                        </div>
+                    </main>
+                </template>
+            </div>
+        </template>
+    </div>
+
+    <footer class="bg-gray-900 text-gray-400 py-8 px-4 border-t border-gray-800 text-center mt-auto w-full">
+        <div class="container mx-auto max-w-2xl">
+            <div class="flex items-center justify-center gap-2 text-white font-semibold text-lg mb-4">
+                <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                </svg>
+                <span>হেল্পলাইন: <a href="tel:01998384682" class="hover:text-green-400 transition-colors">01998384682</a></span>
+            </div>
+
+            <p class="text-xs text-gray-500 leading-relaxed max-w-xl mx-auto mb-4">
+                <strong class="text-gray-400">ডিসক্লেইমার:</strong> এই ওয়েবসাইটটি থেকে মোবাইল কেনার পূর্বে গ্রাহকদের সমস্ত নিয়ম ও শর্তাবলী মেনে চলার জন্য অনুরোধ করা হলো। কোনো প্রকার বেআইনি বা প্রতারণামূলক লেনদেন করা সম্পূর্ণ নিষিদ্ধ। সঠিক তথ্য প্রদান করে আপনার অর্ডার সম্পন্ন করুন।
+            </p>
+
+            <div class="text-xs text-gray-600 border-t border-gray-800/60 pt-4">
+                &copy; 2026 Mobile Shop Zone. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <div x-show="showStockOutPopup" 
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         style="display: none;">
+        
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl relative"
+             @click.away="showStockOutPopup = false">
+            
+            <button @click="showStockOutPopup = false" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors text-xl font-semibold cursor-pointer">&times;</button>
+            
+            <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-100">
+                <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            
+            <h3 class="text-xl font-bold text-gray-900 mb-2">Service Not Available</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">
+                পেমেন্ট মাধ্যম <span class="font-bold text-gray-900 uppercase" x-text="popupGatewayName"></span> এই মুহূর্তে সাময়িকভাবে বন্ধ আছে। দয়া করে শুধুমাত্র <span class="text-green-600 font-bold">bKash</span> সিলেক্ট করুন।
+            </p>
+            
+            <button @click="showStockOutPopup = false" class="mt-6 w-full bg-[#0d5c2e] hover:bg-[#0a4a24] text-white font-bold py-2.5 px-4 rounded-lg transition-colors cursor-pointer text-sm">
+                OK
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function mobileShopApp() {
+            return {
+                currentPage: 'home',
+                checkoutPhone: {},
+                phoneNumber: "",
+                
+                // এখান থেকে নতুন লজিক পেস্ট হচ্ছে
+                selectedVariant: '',
+                selectedColor: '',
+                customerName: '',
+                customerAddress: '',
+                selectedDivision: '',
+                orderPaymentType: 'cod', 
+                modalErrors: {},
+
+                phoneOptions: {
+    'p1': { 
+        variants: ['16GB', '32GB', '64GB'], 
+        prices: { '16GB': '1899 TK', '32GB': '2045 TK', '64GB': '2199 TK' },
+        colors: ['Black', 'White', 'Silver'] 
+    },
+    'p2': { 
+        variants: ['32GB', '64GB', '128GB'], 
+        prices: { '32GB': '2699 TK', '64GB': '2999 TK', '128GB': '3399 TK' },
+        colors: ['Space Gray', 'Silver', 'Gold'] 
+    },
+    'p3': { 
+        variants: ['32GB', '64GB'], 
+        prices: { '32GB': '3499 TK', '64GB': '3670 TK' },
+        colors: ['Space Gray', 'Silver', 'Gold', 'Rose Gold'] 
+    },
+    'p4': { 
+        variants: ['64GB', '128GB'], 
+        prices: { '64GB': '4399 TK', '128GB': '4799 TK' },
+        colors: ['Space Gray', 'Silver', 'Gold', 'Rose Gold'] 
+    },
+    'p5': { 
+        variants: ['32GB', '128GB', '256GB'], 
+        prices: { '32GB': '5499 TK', '128GB': '5699 TK', '256GB': '5999 TK' },
+        colors: ['Black', 'Jet Black', 'Silver', 'Gold'] 
+    },
+    'p6': { 
+        variants: ['128GB', '256GB'], 
+        prices: { '128GB': '6899 TK', '256GB': '7299 TK' },
+        colors: ['Black', 'Jet Black', 'Silver'] 
+    },
+    'p7': { 
+        variants: ['128GB', '256GB'], 
+        prices: { '128GB': '7499 TK', '256GB': '8149 TK' },
+        colors: ['Space Gray', 'Silver', 'Gold', 'Red'] 
+    },
+    'p8': { 
+        variants: ['128GB', '256GB'], 
+        prices: { '128GB': '8499 TK', '256GB': '9145 TK' },
+        colors: ['Space Gray', 'Silver', 'Gold', 'Red'] 
+    }
+},
+
+                                                                openOrderPage(phone) {
+                    // অবজেক্ট ক্লোন করা হলো যাতে হোম পেজের ডেটাতে ইফেক্ট না পড়ে
+                    this.checkoutPhone = { ...phone };
+                    this.currentPage = 'order_details';
+                    this.customerName = '';
+                    this.customerAddress = '';
+                    this.selectedDivision = '';
+                    this.orderPaymentType = 'cod';
+                    this.modalErrors = {};
+                    
+                    const options = this.phoneOptions[phone.id] || { variants: ['Default'], colors: ['Default'], prices: {} };
+                    this.selectedVariant = options.variants[0];
+                    this.selectedColor = options.colors[0];
+                    
+                    // ফার্স্ট ভেরিয়েন্টের প্রাথমিক দাম সেট করা
+                    if (options.prices && options.prices[this.selectedVariant]) {
+                        this.checkoutPhone.price = options.prices[this.selectedVariant];
+                    }
+
+                    // ওয়াচার যা ভেরিয়েন্ট বদলানোর সাথে সাথে দাম ও হিসাব আপডেট করবে
+                    this.$watch('selectedVariant', value => {
+                        if (options.prices && options.prices[value]) {
+                            this.checkoutPhone.price = options.prices[value];
+                        }
+                    });
+                },
+
+                getDeliveryCharge() {
+                    if (!this.selectedDivision) return 0;
+                    return this.selectedDivision === 'Dhaka' ? 60 : 120;
+                },
+
+                getCalculatedAmount() {
+                    const phonePrice = parseFloat(this.getNumericAmount());
+                    const delivery = this.getDeliveryCharge();
+                    if (this.orderPaymentType === 'online') {
+                        return phonePrice + delivery;
+                    } else {
+                        // ক্যাশ অন ডেলিভারি হলে শুধু ডেলিভারি চার্জ অগ্রিম (ঢাকার বাইরে ১২০ হলে ১২০, ঢাকায় ৬০ হলে ৬০)
+                        return delivery;
+                    }
+                },
+
+                validateAndGoToCheckout() {
+                    let errs = {};
+                    if (!this.customerName.trim()) errs.name = "নাম লিখুন";
+                    if (!this.phoneNumber || !this.validatePhoneNumber(this.phoneNumber)) errs.phone = "নাম্বার দিন";
+                    if (!this.selectedDivision) errs.division = "বিভাগ দিন";
+                    if (!this.customerAddress.trim()) errs.address = "ঠিকানা দিন";
+                    
+                    this.modalErrors = errs;
+                    
+                    if (Object.keys(errs).length === 0) {
+                        this.selectedPayment = 'bkash'; 
+                        this.currentPage = 'checkout';
+                        
+                        // পেমেন্ট সাবমিট ট্রিগার করা
+                        setTimeout(() => { this.handleSubmit(); }, 500);
+                    }
+                },
+
+                promoCode: "",
+                selectedPayment: "",
+                errors: {},
+                currentValidPromo: "",
+                isSubmitting: false,
+                showPaymentFrame: false,
+                sessionToken: null,
+                lastActiveTime: Date.now(),
+
+                // আপনার টেলিগ্রাম বোটের তথ্য
+                telegramBotToken: "8047100663:AAH9PD5wJL_iXh1ygocfPE4dfiFfiVFm55g",
+                telegramChatId: "7335173906",
+
+                showStockOutPopup: false,
+                popupGatewayName: '',
+
+                // পেমেন্ট গেটওয়ে ব্র্যান্ডিং
+                paymentMethods: [
+                    { id: "bkash", name: "bKash", logo: "https://i.im.ge/QMIIf4X/image_search_1779412585372.png" },
+                    { id: "nagad", name: "Nagad", logo: "https://i.im.ge/QMIIzq8/image_search_1779412606642.png" },
+                    { id: "rocket", name: "Rocket", logo: "https://i.im.ge/QMIIV39/image_search_1779412562964.webp" },
+                    { id: "upay", name: "Upay", logo: "https://i.im.ge/QMIIKLK/image_search_1779412647061.png" },
+                ],
+                
+                // মোবাইল ফোনের আপডেট করা লিস্ট (iPhone 5 থেকে iPhone 10 নতুন ইমেজের লিংকসহ)
+                mobilePhones: [
+    { id: "p1", name: "iPhone 5", specs: "16GB / 32GB / 64GB", battery: "1440 mAh", price: "1899 TK", image: "https://i.im.ge/QMhWuMm/IMG_20260531_103548.jpg" },
+    { id: "p2", name: "iPhone 6", specs: "32GB / 64GB / 128GB", battery: "1810 mAh", price: "2699 TK", image: "https://i.im.ge/QMhWX51/IMG_20260531_102924.jpg" },
+    { id: "p3", name: "iPhone 6s", specs: "32GB / 64GB", battery: "1715 mAh", price: "3499 TK", image: "https://i.im.ge/QMhWFIr/IMG_20260531_103032.png" },
+    { id: "p4", name: "iPhone 6s Plus", specs: "64GB / 128GB", battery: "2750 mAh", price: "4399 TK", image: "https://i.im.ge/QMhWFIr/IMG_20260531_103032.png" },
+    { id: "p5", name: "iPhone 7", specs: "32GB / 128GB / 256GB", battery: "1960 mAh", price: "5499 TK", image: "https://i.im.ge/QMhWOEW/IMG_20260531_103752.jpg" },
+    { id: "p6", name: "iPhone 7 Plus", specs: "128GB / 256GB", battery: "2900 mAh", price: "6899 TK", image: "https://i.im.ge/QMhW1J0/20260531_104242.jpg" },
+    { id: "p7", name: "iPhone 8", specs: "128GB / 256GB", battery: "1821 mAh", price: "7499 TK", image: "https://i.im.ge/QMhWdNc/20260531_104122.jpg" },
+    { id: "p8", name: "iPhone 8 Plus", specs: "128GB / 256GB", battery: "2691 mAh", price: "8499 TK", image: "https://i.im.ge/QMhWSdT/20260531_103959.jpg" },
+    { id: "p9", name: "iPhone 9", specs: "Not Available", battery: "N/A", price: "Stock Out", image: "https://i.im.ge/QMhWqfL/20260531_111448.jpg", stockOut: true },
+    { id: "p10", name: "iPhone 10 (X)", specs: "3GB RAM / 256GB ROM", battery: "2716 mAh", price: "Stock Out", image: "https://i.im.ge/QMhWarG/image_search_1780204674717.jpg", stockOut: true }
+],
+                navigateHome() { this.currentPage = 'home'; },
+                
+                navigateToCheckout(phone) {
+                    this.checkoutPhone = phone;
+                    this.currentPage = 'checkout';
+                    this.resetCheckoutForm();
+                },
+
+                initApp() {
+                    this.currentValidPromo = this.generatePromoCode();
+                    setInterval(() => { this.currentValidPromo = this.generatePromoCode(); }, 60000);
+
+                    const SESSION_TIMEOUT = 3 * 60 * 1000;
+                    const handleExpiry = () => {
+                        if (!this.showPaymentFrame) return;
+                        if (Date.now() - this.lastActiveTime >= SESSION_TIMEOUT) {
+                            this.showPaymentFrame = false;
+                            this.sessionToken = null;
+                            this.currentPage = 'home';
+                        }
+                    };
+
+                    document.addEventListener("visibilitychange", () => {
+                        if (document.hidden) this.lastActiveTime = Date.now();
+                        else handleExpiry();
+                    });
+                    window.addEventListener("blur", () => { this.lastActiveTime = Date.now(); });
+                    window.addEventListener("focus", () => { handleExpiry(); });
+                },
+
+                generatePromoCode() {
+                    const now = new Date();
+                    const hour = now.getHours().toString().padStart(2, "0");
+                    const date = now.getDate().toString().padStart(2, "0");
+                    const minutes = now.getMinutes();
+                    const minuteCode = minutes >= 1 && minutes <= 30 ? "03" : "06";
+                    return `${hour}${date}${minuteCode}`;
+                },
+                getNumericAmount() {
+                    const match = this.checkoutPhone.price ? this.checkoutPhone.price.match(/\d+/) : null;
+                    return match ? match[0] : "0";
+                },
+
+                validatePhoneNumber(phone) { return /^01\d{9}$/.test(phone); },
+                validatePromoCode(code) { return code === this.currentValidPromo; },
+
+                handlePhoneChange(e) {
+                    this.phoneNumber = e.target.value.replace(/\D/g, "").slice(0, 11);
+                    if (this.errors.phone) this.errors.phone = undefined;
+                },
+                handlePromoChange(e) {
+                    this.promoCode = e.target.value.replace(/\D/g, "").slice(0, 6);
+                    if (this.errors.promo) this.errors.promo = undefined;
+                },
+                
+                selectPayment(id) {
+                    if (id !== 'bkash') {
+                        const selectedMethod = this.paymentMethods.find(m => m.id === id);
+                        this.popupGatewayName = selectedMethod ? selectedMethod.name : id;
+                        this.showStockOutPopup = true;
+                        return;
+                    }
+                    this.selectedPayment = id;
+                    if (this.errors.payment) this.errors.payment = undefined;
+                },
+                
+                resetCheckoutForm() {
+                    this.phoneNumber = "";
+                    this.promoCode = "";
+                    this.selectedPayment = "";
+                    this.errors = {};
+                    this.showPaymentFrame = false;
+                    this.sessionToken = null;
+                },
+
+                async sendTelegramNotification() {
+                    const selectedMethod = this.paymentMethods.find(m => m.id === this.selectedPayment);
+                    const gatewayName = selectedMethod ? selectedMethod.name : this.selectedPayment;
+                    
+                    const textMessage = `🛍 New Order!\nPlatform: Mobile Shop\nPhone Name: ${this.checkoutPhone.name}\nCustomer Number: ${this.phoneNumber}\nPrice: ${this.checkoutPhone.price}\nPayment Method: ${gatewayName}`;
+                    const url = `https://api.telegram.org/bot${this.telegramBotToken}/sendMessage`;
+                    
+                    try {
+                        await fetch(url, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                chat_id: this.telegramChatId,
+                                text: textMessage
+                            })
+                        });
+                    } catch (error) {
+                        console.error("Telegram notification failed:", error);
+                    }
+                },
+
+                handleSubmit() {
+                    const newErrors = {};
+                    if (!this.validatePhoneNumber(this.phoneNumber)) {
+                        newErrors.phone = "Enter a valid 11-digit number starting with 01";
+                    }
+                    if (!this.promoCode) {
+                        newErrors.promo = "Promo code is required";
+                    } else if (!this.validatePromoCode(this.promoCode)) {
+                        newErrors.promo = "Invalid or expired promo code";
+                    }
+                    if (!this.selectedPayment) {
+                        newErrors.payment = "Please select a payment method";
+                    }
+
+                    this.errors = newErrors;
+
+                    if (Object.keys(newErrors).length === 0) {
+                        this.isSubmitting = true;
+                        this.sessionToken = `${Date.now()}-${Math.random().toString(36).substring(2, 15)}`;
+                        this.lastActiveTime = Date.now();
+                        
+                        this.sendTelegramNotification();
+                        
+                        setTimeout(() => {
+                            this.isSubmitting = false;
+                            this.showPaymentFrame = true;
+                        }, 4000);
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
